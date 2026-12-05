@@ -66,6 +66,21 @@ class BloodPressureTest {
     }
 
     @Test
+    void pulsePressureIsSystolicMinusDiastolic() {
+        assertThat(bp(140, 90).getPulsePressure()).isEqualTo(50);
+        assertThat(bp(120, 80).getPulsePressure()).isEqualTo(40);
+    }
+
+    @Test
+    void nullPulsePressureWhenValuesMissing() {
+        BloodPressure bp = new BloodPressure();
+        assertThat(bp.getPulsePressure()).isNull();
+
+        bp.setSystolic(120);
+        assertThat(bp.getPulsePressure()).isNull();
+    }
+
+    @Test
     void requiredViolationsWhenNull() {
         assertThat(violationProperties(new BloodPressure()))
                 .containsExactlyInAnyOrder("systolic", "diastolic");
