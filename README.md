@@ -208,6 +208,7 @@ Keep image tags immutable (`sha-...`/`vX.Y.Z`) so each deployment is reproducibl
 ## Features
 
 - Calculates the blood pressure category (Low / Ideal / Pre-High / High) from systolic and diastolic readings
+- Shows pulse pressure (systolic minus diastolic) alongside the result
 - Server-side validation with user-friendly error messages
 - Responsive UI with a colored result panel and reference ranges
 - Dark mode (persisted in `localStorage`)

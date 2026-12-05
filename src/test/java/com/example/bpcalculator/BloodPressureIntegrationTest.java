@@ -51,6 +51,14 @@ class BloodPressureIntegrationTest {
     }
 
     @Test
+    void postValidReadingRendersPulsePressure() throws Exception {
+        mockMvc.perform(post("/").param("systolic", "140").param("diastolic", "90"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"pulsePressure\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<strong>50</strong>")));
+    }
+
+    @Test
     void postInvalidReadingReRendersFormWithErrors() throws Exception {
         mockMvc.perform(post("/").param("systolic", "200").param("diastolic", "30"))
                 .andExpect(status().isOk())

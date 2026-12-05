@@ -42,6 +42,14 @@ test.describe('BP Calculator', () => {
     });
   }
 
+  test('shows pulse pressure for a valid reading', async ({ page }) => {
+    await page.locator('#systolic').fill('140');
+    await page.locator('#diastolic').fill('90');
+    await page.getByRole('button', { name: 'Check Category' }).click();
+
+    await expect(page.locator('#pulsePressure strong')).toHaveText('50');
+  });
+
   test('rejects out-of-range readings', async ({ page }) => {
     await page.locator('#systolic').fill('200');
     await page.locator('#diastolic').fill('110');

@@ -29,4 +29,9 @@ public class BloodPressureSteps {
     public void theCategoryIs(String expected) {
         assertThat(category).isEqualTo(BpCategory.valueOf(expected));
     }
+
+    @Then("the pulse pressure is {int}")
+    public void thePulsePressureIs(int expected) {
+        assertThat(bloodPressure.getPulsePressure()).isEqualTo(expected);
+    }
 }

@@ -25,6 +25,14 @@ public class BloodPressure {
     @Max(value = DIASTOLIC_MAX, message = "{bp.diastolic.max}")
     private Integer diastolic;  // mmHG
 
+    // pulse pressure = systolic - diastolic
+    public Integer getPulsePressure() {
+        if (systolic == null || diastolic == null) {
+            return null;
+        }
+        return systolic - diastolic;
+    }
+
     // calculate BP category using inclusive lower limits (e.g. 140/90 is High)
     public BpCategory getCategory() {
         if (systolic == null || diastolic == null) {
