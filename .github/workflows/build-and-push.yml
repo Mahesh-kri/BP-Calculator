@@ -389,19 +389,20 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           images: ${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
 
-      - name: Smoke test production
+      - name: Smoke test deployment
         env:
-          APP_URL: ${{ secrets.AZURE_WEBAPP_URL }}
+          APP_URL: ${{ (vars.DEPLOY_SLOT == 'staging' && secrets.AZURE_WEBAPP_STAGING_URL) || secrets.AZURE_WEBAPP_URL }}
+          TARGET: ${{ vars.DEPLOY_SLOT || 'production' }}
         run: |
           set -euo pipefail
           URL="${APP_URL%/}/actuator/health"
-          echo "Waiting for healthy response: $URL"
+          echo "Waiting for healthy response on $TARGET: $URL"
           for i in $(seq 1 30); do
             if curl -fsS "$URL" | grep -q '"status":"UP"'; then
-              echo "Production is healthy"
+              echo "$TARGET is healthy"
               exit 0
             fi
             sleep 10
           done
-          echo "Production health check failed" >&2
+          echo "$TARGET health check failed" >&2
           exit 1

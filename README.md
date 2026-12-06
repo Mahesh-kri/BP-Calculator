@@ -173,7 +173,7 @@ docker rm -f zap-full-scan
 
 The app is stateless (no database; theme persists in browser `localStorage`), so a staging slot can run alongside production without sticky sessions.
 
-The deploy job uses **publish profile** authentication (no Entra ID / service principal needed). It deploys the immutable `sha-<commit>` image with `azure/webapps-deploy`, then polls `AZURE_WEBAPP_URL/actuator/health`.
+The deploy job uses **publish profile** authentication (no Entra ID / service principal needed). It deploys the immutable `sha-<commit>` image with `azure/webapps-deploy`, then polls the health endpoint on the deploy target (`AZURE_WEBAPP_STAGING_URL` when deploying to staging, otherwise `AZURE_WEBAPP_URL`).
 
 ### Free (F1) plan — direct deploy
 
@@ -187,8 +187,9 @@ On Standard S1 or higher, use the `staging` slot + Auto swap:
 2. Download the **staging slot's** publish profile into `AZURE_WEBAPP_PUBLISH_PROFILE`.
 3. On the staging slot: **Configuration → General settings → Auto swap → On**, target **production**.
 4. Add a repository **variable** `DEPLOY_SLOT=staging` (Settings → Secrets and variables → Actions → Variables).
+5. Add `AZURE_WEBAPP_STAGING_URL` as a secret so the deploy job smoke-tests the staging slot before a manual swap.
 
-Flow: `webapps-deploy` pushes the image to staging → App Service warms up and auto-swaps into production → the job smoke-tests production. No ARM/Entra call is made by CI.
+Flow (manual swap): `webapps-deploy` pushes the image to staging → the job smoke-tests staging → you verify the staging URL → swap staging to production in the portal (rollback = swap back). For auto-swap, enable it on the staging slot and the staging warm-up swap happens before the manual portal step. No ARM/Entra call is made by CI.
 
 ### One-time setup (Azure portal, no Entra ID)
 
