@@ -398,11 +398,14 @@ jobs:
           URL="${APP_URL%/}/actuator/health"
           echo "Waiting for healthy response on $TARGET: $URL"
           for i in $(seq 1 30); do
-            if curl -fsS "$URL" | grep -q '"status":"UP"'; then
+            code=$(curl -sS -L -o /tmp/health.json -w "%{http_code}" "$URL" || true)
+            if [ "$code" = "200" ] && grep -q '"status":"UP"' /tmp/health.json; then
               echo "$TARGET is healthy"
               exit 0
             fi
+            echo "Attempt $i/30: http=$code"
             sleep 10
           done
           echo "$TARGET health check failed" >&2
+          cat /tmp/health.json >&2 || true
           exit 1
